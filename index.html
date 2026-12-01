@@ -12,10 +12,11 @@
 <meta name="twitter:card" content="summary">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Maru+Gothic:wght@500;700&display=swap">
 <style>
-/* 入口ページ(72bdp5wrmg-cmyk.github.io の一番上のページ)。ガチャの2つのページへのリンクと説明だけの、スクリプトなしのページです。
-   色・書体・ボタンの形(左右がとがった六角形)は、キャラのガチャのページと同じです。 */
+/* 入口ページ(72bdp5wrmg-cmyk.github.io の一番上のページ)。ガチャの2つのページへのリンクと説明のページです。
+   書体・ボタンの形(左右がとがった六角形)・背景の三角形は、ガチャのページと同じです。
+   背景は、イラスト(bg.jpg)。読みやすいように、題名はふちどり、説明は白い半透明の板に濃い色の文字にしています。 */
 :root{
-  --bg:#33AAEE; --fg:#ffffff;
+  --bg:#33AAEE; --fg:#ffffff; --ink:#14313f; --edge:#0a4f7e;
   box-sizing:border-box;
   padding-top:env(safe-area-inset-top,0px);
   padding-bottom:env(safe-area-inset-bottom,0px);
@@ -26,18 +27,54 @@ body{
   margin:0;min-height:100%;background:var(--bg);color:var(--fg);
   font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Yu Gothic",sans-serif;
 }
+/* 背景のイラスト: 画面にぴったり敷いて動かさない(スクロールしても、そのまま)。読み込めないときは、いつもの青 */
+body::before{
+  content:"";position:fixed;left:0;top:0;right:0;bottom:0;z-index:-2;
+  background:var(--bg) url(bg.jpg) 46% 50%/cover no-repeat;
+}
+/* 背景の三角形: 枠線だけ。後ろに敷くだけで、タップや文字の邪魔はしない(pointer-events:none)。ガチャのページと同じ決まりです */
+#bgtri{position:fixed;left:0;top:0;right:0;bottom:0;z-index:-1;overflow:hidden;pointer-events:none}
+#bgtri span{position:absolute;display:block;color:var(--tc,transparent);transition:color .9s ease;animation:triRoam 60s ease-in-out infinite alternate;will-change:transform}
+#bgtri svg{display:block;width:100%;height:100%;overflow:visible}
+#bgtri polygon{fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+@keyframes triRoam{
+  from{transform:translate(var(--x0,0),var(--y0,0)) rotate(var(--r0,0deg))}
+  to{transform:translate(var(--x1,0),var(--y1,0)) rotate(var(--r1,0deg))}
+}
 main{
   max-width:720px;margin:0 auto;min-height:100%;
   padding:20px max(20px,env(safe-area-inset-right,0px)) 26px max(20px,env(safe-area-inset-left,0px));
   display:flex;flex-direction:column;justify-content:center;
 }
+/* 題名: 白い文字に、濃い青のふちどり(イラストの白い所でも、暗い所でも読める) */
 h1{
   font-family:"Dela Gothic One","Zen Maru Gothic",sans-serif;font-weight:400;letter-spacing:.02em;
-  font-size:clamp(34px,10.5vw,60px);line-height:1.15;margin:28px 0 6px;
+  font-size:clamp(34px,10.5vw,60px);line-height:1.15;margin:16px 0 12px;
+  color:#fff;
+  text-shadow:
+    3.00px 0.00px 0 var(--edge),
+    2.77px 1.15px 0 var(--edge),
+    2.12px 2.12px 0 var(--edge),
+    1.15px 2.77px 0 var(--edge),
+    0.00px 3.00px 0 var(--edge),
+    -1.15px 2.77px 0 var(--edge),
+    -2.12px 2.12px 0 var(--edge),
+    -2.77px 1.15px 0 var(--edge),
+    -3.00px 0.00px 0 var(--edge),
+    -2.77px -1.15px 0 var(--edge),
+    -2.12px -2.12px 0 var(--edge),
+    -1.15px -2.77px 0 var(--edge),
+    -0.00px -3.00px 0 var(--edge),
+    1.15px -2.77px 0 var(--edge),
+    2.12px -2.12px 0 var(--edge),
+    2.77px -1.15px 0 var(--edge),
+    0 5px 10px rgba(10,79,126,.4);
 }
-.lead{margin:0 0 34px;font-weight:500;font-size:clamp(15px,4vw,20px);opacity:.92}
-.pick{margin:0 0 34px}
-.desc{margin:16px 0 0;font-size:15px;line-height:1.7;max-width:34em;text-wrap:pretty}
+/* 白い半透明の板(濃い色の文字): 後ろのイラストが暗くても、文字が読める。板は、文字の列より左右に10pxはみ出す(文字の幅は前の版と同じ) */
+.lead,.desc,.notes{background:rgba(255,255,255,.8);color:var(--ink);border-radius:14px;box-shadow:0 2px 10px rgba(10,79,126,.16)}
+.lead{align-self:flex-start;margin:0 0 24px;padding:6px 16px;border-radius:999px;font-weight:700;font-size:clamp(15px,4vw,20px)}
+.pick{margin:0 0 24px}
+.desc{margin:16px -10px 0;padding:10px;font-size:15px;line-height:1.7;max-width:34em;text-wrap:pretty}
 /* 説明文は、ことばのまとまりごとに行を変える(1〜2文字だけが次の行に残らないように) */
 .ph{display:inline-block}
 /* ボタン: 左右がとがった六角形。形は後ろに敷く ::before が受け持ち、下の影は1段下にずらした六角形(::after) */
@@ -60,18 +97,38 @@ h1{
 }
 .btn:active{transform:translateY(2px)}
 .btn:active::after{transform:translateY(2px)}
-.btn:focus-visible{outline:3px solid var(--fg);outline-offset:6px}
-.notes{margin:8px 0 0;font-size:12px;line-height:1.6;opacity:.85}
+.btn:focus-visible{outline:3px solid var(--edge);outline-offset:6px}
+.notes{margin:8px -10px 0;padding:10px;font-size:12px;line-height:1.6}
 .notes p{margin:0}
 .notes p+p{margin-top:.6em}
-/* 「色を強制する」表示(Windows のハイコントラストなど)では、形の下敷きは使わず、システムの色の枠線にする */
+/* プライバシーポリシーへのリンク: 白いカプセル。指で押しやすい高さ(44px)・文字は濃い青(白地で読みやすい) */
+.foot{margin:12px 0 0}
+.foot a{
+  display:inline-block;min-height:44px;line-height:44px;padding:0 20px;border-radius:999px;
+  background:#fff;color:#0a4f7e;font-size:14px;font-weight:700;text-decoration:none;box-shadow:0 2px 10px rgba(10,79,126,.28);
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation;
+}
+.foot a:focus-visible{outline:3px solid var(--edge);outline-offset:4px}
+/* 広い画面(パソコン)では、文字の列を左に寄せて、イラストの2人の顔と手が見えるようにする */
+@media (min-width:1000px){
+  body::before{background-position:0% 50%}
+  main{margin:0 auto 0 max(24px,5vw);max-width:580px}
+}
+/* 「動きを減らす」の設定のときは、三角形は動かさない */
+@media (prefers-reduced-motion:reduce){#bgtri span{animation:none!important;transition:none!important}}
+/* 「色を強制する」表示(Windows のハイコントラストなど)では、イラストと三角形は出さず、形の下敷きは使わず、システムの色の枠線にする */
 @media (forced-colors:active){
+  body::before,#bgtri{display:none}
   .btn{border:2px solid ButtonText}
   .btn::before,.btn::after{display:none}
+  .foot a{border:2px solid ButtonText}
 }
 </style>
+<!-- Google AdSense -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2199601059628805" crossorigin="anonymous"></script>
 </head>
 <body>
+<div id="bgtri" aria-hidden="true"></div>
 <main>
   <h1>【プロセカ】<br>ランダムガチャ!!</h1>
   <p class="lead">あそびたいほうを選んでください。</p>
@@ -91,6 +148,115 @@ h1{
     <p>キャラクター画像の著作権は各権利者に帰属します。</p>
     <p>楽曲情報やジャケット写真の著作権は各権利者に帰属します。</p>
   </div>
+
+  <p class="foot"><a href="/privacy.html">プライバシーポリシー</a></p>
 </main>
+<script>
+/* 背景の動く三角形: ガチャのページ(index.html)と同じ関数を、そのまま写しています。
+   三角形は、色・大きさ・位置・向き・動く速さがランダムで、画面のどこへでもゆっくり行ったり来たりします。通信も保存もしません。 */
+var triEls=[];
+function $(id){return document.getElementById(id);}
+function rnd(a,b){return a+Math.random()*(b-a);}
+function hueDist(a,b){var d=Math.abs(a-b)%360;return d>180?360-d:d;}
+function hslOf(h){
+  var r=parseInt(h.substr(1,2),16)/255,g=parseInt(h.substr(3,2),16)/255,b=parseInt(h.substr(5,2),16)/255;
+  var mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn,H=0,S=0,L=(mx+mn)/2;
+  if(d>0){
+    S=d/(1-Math.abs(2*L-1));
+    if(mx===r)H=((g-b)/d+(g<b?6:0))*60;else if(mx===g)H=((b-r)/d+2)*60;else H=((r-g)/d+4)*60;
+  }
+  return [H,S,L];
+}
+function hslHex(h,s,l){
+  s/=100;l/=100;
+  var a=s*Math.min(l,1-l);
+  function f(n){var k=(n+h/30)%12,c=l-a*Math.max(-1,Math.min(k-3,9-k,1));return ("0"+Math.round(255*c).toString(16)).slice(-2);}
+  return "#"+f(0)+f(8)+f(4);
+}
+function lum(h){
+  var r=parseInt(h.substr(1,2),16),g=parseInt(h.substr(3,2),16),b=parseInt(h.substr(5,2),16);
+  return (0.299*r+0.587*g+0.114*b)/255;
+}
+function findL(h,s,target){
+  var lo=4,hi=98,i,m;
+  for(i=0;i<10;i++){m=(lo+hi)/2;if(lum(hslHex(h,s,m))<target)lo=m;else hi=m;}
+  return (lo+hi)/2;
+}
+function easeT(r){
+  var lo=0,hi=1,s=.5,i;
+  for(i=0;i<24;i++){s=(lo+hi)/2;if(3*s*s-2*s*s*s<r)lo=s;else hi=s;}
+  s=(lo+hi)/2;
+  return 3*(1-s)*(1-s)*s*.42+3*(1-s)*s*s*.58+s*s*s;
+}
+function triInit(){
+  var box=$("bgtri");
+  if(!box||triEls.length)return;
+  var W=Math.max(320,window.innerWidth||0),H=Math.max(480,window.innerHeight||0);
+  var N=Math.max(11,Math.min(16,Math.round(W*H/45000))),pts=[],i,k,NS="http://www.w3.org/2000/svg";
+  var diag=Math.sqrt(W*W+H*H);
+  for(i=0;i<N;i++){
+    var best=null,bd=-1,big=Math.random()<.3;
+    for(k=0;k<8;k++){
+      var x=rnd(.03,.97),y=rnd(.02,.98),md=1e12;
+      pts.forEach(function(q){var dx=(x-q[0])*W,dy=(y-q[1])*H;md=Math.min(md,dx*dx+dy*dy);});
+      if(md>bd){bd=md;best=[x,y];}
+    }
+    pts.push(best);
+    /* 動く向きと長さ: 向きを何通りか試して、画面の外に出すぎずに長くとれるものを選ぶ(隅にいる三角形は、画面の内側へ向かう向きになる) */
+    var want=rnd(.30,.56)*diag,tot=0,ang=0,rb=0,rf=0;
+    /* (sx,sy)の向きに、画面の端(左・上は少し外まで、右・下は位置を決めたときと同じ範囲まで)にぶつかるまでの距離(px) */
+    var room=function(sx,sy){
+      var rx=Math.abs(sx)<1e-6?1e9:(sx>0?(.97-best[0])*W:(best[0]+.04)*W)/Math.abs(sx),
+          ry=Math.abs(sy)<1e-6?1e9:(sy>0?(.98-best[1])*H:(best[1]+.03)*H)/Math.abs(sy);
+      return Math.min(rx,ry);
+    };
+    for(k=0;k<12;k++){
+      var a=rnd(0,Math.PI*2),cx=Math.cos(a),cy=Math.sin(a),roomF=room(cx,cy),roomB=room(-cx,-cy),t_=Math.min(roomF+roomB,want),half=t_/2;
+      if(t_>tot){
+        tot=t_;ang=a;
+        rb=Math.min(roomB,half+Math.max(0,half-roomF));
+        rf=tot-rb;
+      }
+      if(tot>=want)break;
+    }
+    var ux=Math.cos(ang),uy=Math.sin(ang),r=tot>0?rb/tot:.5;
+    var dur=Math.round(Math.max(30,Math.min(120,tot/rnd(6,11)))),R=rnd(80,220)*(Math.random()<.5?-1:1);
+    var sp=document.createElement("span"),sv=document.createElementNS(NS,"svg"),pg=document.createElementNS(NS,"polygon");
+    sp.style.left=(best[0]*100).toFixed(1)+"%";
+    sp.style.top=(best[1]*100).toFixed(1)+"%";
+    sp.style.width=sp.style.height=(big?rnd(20,32):rnd(7,16)).toFixed(1)+"vmin";
+    /* from=後ろ側の端・to=前側の端(画面の幅・高さに対する割合で持つので、画面の大きさが変わってもついてくる) */
+    sp.style.setProperty("--x0",(-ux*rb/W*100).toFixed(2)+"vw");
+    sp.style.setProperty("--y0",(-uy*rb/H*100).toFixed(2)+"vh");
+    sp.style.setProperty("--r0",(-r*R).toFixed(1)+"deg");
+    sp.style.setProperty("--x1",(ux*rf/W*100).toFixed(2)+"vw");
+    sp.style.setProperty("--y1",(uy*rf/H*100).toFixed(2)+"vh");
+    sp.style.setProperty("--r1",((1-r)*R).toFixed(1)+"deg");
+    sp.style.animationDuration=dur+"s";
+    sp.style.animationDelay="-"+(easeT(r)*dur).toFixed(2)+"s";
+    sv.setAttribute("viewBox","0 0 100 100");
+    sv.setAttribute("aria-hidden","true");
+    sv.style.transform="rotate("+Math.round(rnd(0,360))+"deg)";
+    if(Math.random()<.4)sv.style.filter="blur("+rnd(.7,1.6).toFixed(1)+"px)";
+    pg.setAttribute("points",rnd(4,14).toFixed(1)+",90 "+rnd(38,62).toFixed(1)+","+rnd(6,16).toFixed(1)+" "+rnd(86,96).toFixed(1)+",90");
+    pg.setAttribute("vector-effect","non-scaling-stroke");
+    if(big)pg.style.strokeWidth="2.6";
+    sv.appendChild(pg);sp.appendChild(sv);box.appendChild(sp);triEls.push(sp);
+  }
+}
+function triTint(bg){
+  if(!triEls.length)return;
+  var hs=hslOf(bg),bp=lum(bg),dark=bp<=0.62;
+  triEls.forEach(function(t){
+    var h,k=0;
+    do{h=Math.random()*360;k++;}while(hs[1]>0.25&&hueDist(h,hs[0])<28&&k<8);
+    var d=rnd(.17,.30)*(bp<.3?1+.5*(1-bp/.3):1),a=rnd(.4,.6),op=dark?bp+d/a:bp-d/a;
+    if(op>.98||op<.02){op=op>.5?.98:.02;a=Math.max(.25,Math.min(.85,d/Math.abs(op-bp)));}
+    t.style.setProperty("--tc","hsla("+Math.round(h)+",80%,"+findL(h,80,op).toFixed(1)+"%,"+a.toFixed(2)+")");
+  });
+}
+triInit();
+triTint("#d6dbe8");
+</script>
 </body>
 </html>
