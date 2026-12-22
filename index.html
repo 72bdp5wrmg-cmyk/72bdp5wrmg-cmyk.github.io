@@ -101,6 +101,10 @@ h1{
 .notes{margin:8px -10px 0;padding:10px;font-size:12px;line-height:1.6}
 .notes p{margin:0}
 .notes p+p{margin-top:.6em}
+/* X・Instagram へのリンク(フォローのお願い): 文面とリンク先は、ガチャのページと同じ。説明文と同じ、白い半透明の板に濃い色の文字(イラストが暗くても読める)。板は、文字の列より左右に10pxはみ出す */
+.promo{margin:0 -10px;padding:10px;background:rgba(255,255,255,.8);color:var(--ink);border-radius:14px;box-shadow:0 2px 10px rgba(10,79,126,.16);font-weight:700;font-size:15px;line-height:1.7}
+.promo a{color:inherit;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px;word-break:break-all}
+.promo a:focus-visible{outline:3px solid var(--edge);outline-offset:3px}
 /* プライバシーポリシーへのリンク: 白いカプセル。指で押しやすい高さ(44px)・文字は濃い青(白地で読みやすい) */
 .foot{margin:12px 0 0}
 .foot a{
@@ -152,6 +156,8 @@ h1{
     <a class="btn" href="/prsk_character_random/oshi.html"><span class="ph">キャラ</span> <span class="ph">アキネーター</span></a>
     <p class="desc"><span class="ph">今思い浮かべている</span><span class="ph">キャラを、</span><span class="ph">質問に答えるだけで</span><span class="ph">当てます。</span></p>
   </section>
+
+  <p class="promo">（フォローお願いします）<br><a href="https://x.com/344kl?s=11" target="_blank" rel="noopener noreferrer">x.com/344kl</a><br><a href="https://www.instagram.com/takematte?evlk=MWIwYXRsbTMyMHdvMg%3D%3D&amp;utm_source=qr" target="_blank" rel="noopener noreferrer">instagram.com/takematte</a></p>
 
   <div class="notes">
     <p>プロジェクトセカイ カラフルステージ! feat. 初音ミク(プロセカ)のキャラクターや楽曲から、ランダムに引けるファンメイドの非公式ページです。</p>
@@ -267,6 +273,135 @@ function triTint(bg){
 }
 triInit();
 triTint("#d6dbe8");
+</script>
+<!--btnfx-->
+<style>
+/* ボタンの効果音と演出(v18) */
+button,a[href],select,[role=button],summary{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.fx-pop{animation:fxpop .34s cubic-bezier(.3,1.6,.5,1)}
+@keyframes fxpop{0%{scale:1}28%{scale:.9}62%{scale:1.07}100%{scale:1}}
+a.fx-pop:not([class*="btn"]):not([class*="back"]){display:inline-block}
+.fx-bit{position:fixed;z-index:9999;pointer-events:none}
+.fx-ring{width:44px;height:44px;border-radius:50%;border:3px solid #7fe7da;box-sizing:border-box}
+.fx-star{width:11px;height:11px;-webkit-clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)}
+#fx-snd{font:inherit;font-size:16px;line-height:1;min-width:36px;height:32px;padding:0 6px;border-radius:999px;border:2px solid rgba(127,231,218,.9);background:rgba(255,255,255,.88);cursor:pointer;box-shadow:0 2px 0 rgba(0,0,0,.2)}
+#fx-snd[aria-pressed="false"]{border-color:#999;background:rgba(220,220,220,.9)}
+#fx-snd.fx-inline{margin-right:6px;flex:none;vertical-align:middle}
+#fx-snd.fx-fixed{position:fixed;z-index:50;top:calc(env(safe-area-inset-top,0px) + 8px);right:calc(env(safe-area-inset-right,0px) + 8px)}
+#fx-snd:focus-visible{outline:3px solid #0a4f7e;outline-offset:2px}
+@media (hover:hover){button:not(:disabled):hover,a[class*="btn"]:hover,:is(.nav,.tools) a:hover{filter:brightness(1.08)}}
+@media (prefers-reduced-motion:reduce){.fx-pop{animation:none}}
+.btn::before{-webkit-clip-path:none;clip-path:none;border-radius:999px;background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,0) 52%,rgba(0,0,0,.10)),var(--fg);box-shadow:0 5px 0 rgba(0,0,0,.24),0 0 0 3px rgba(255,255,255,.6);transition:box-shadow .08s}
+.btn::after{display:none}
+.btn:active::before{box-shadow:0 2px 0 rgba(0,0,0,.24),0 0 0 3px rgba(255,255,255,.6)}
+</style>
+<script>
+/* ボタンの効果音と演出(v18)。ページの動きは変えない。音はその場で作る(音声ファイルなし) */
+(function(){
+"use strict";
+var KEY="pjskSound",AC=null;
+var SEL="button,a[href],select,[role=button],summary,input[type=button],input[type=submit]";
+function on(){try{return localStorage.getItem(KEY)!=="off";}catch(e){return mem;}}
+var mem=true;
+function ctx(){
+  try{
+    if(!AC){var A=window.AudioContext||window.webkitAudioContext;if(!A)return null;AC=new A();}
+    if(AC.state==="suspended"){var p=AC.resume();if(p&&p.catch)p.catch(function(){});}
+    return AC;
+  }catch(e){return null;}
+}
+function tone(c,t,f0,f1,dur,vol,type){
+  var o=c.createOscillator(),g=c.createGain();
+  o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur);
+  g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+0.008);
+  g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+dur+0.03);
+}
+/* pop=ふつう / main=大事なボタン / back=もどる・やめる */
+function play(kind){
+  if(!on())return;
+  var c=ctx();if(!c)return;
+  try{
+    var t=c.currentTime+0.005;
+    if(kind==="main"){tone(c,t,660,990,0.09,0.13,"triangle");tone(c,t+0.06,1320,1760,0.14,0.09,"sine");}
+    else if(kind==="back"){tone(c,t,620,330,0.11,0.12,"triangle");}
+    else{tone(c,t,520,1040,0.07,0.12,"sine");tone(c,t+0.03,1560,1560,0.07,0.04,"sine");}
+    window.__fxPlayed=(window.__fxPlayed||0)+1;
+  }catch(e){}
+}
+function kindOf(el){
+  if(el.matches("#nav-title,.back,#undo,#reset,#closeimg,#rankback,#vsback,#vsleave,#vsleave2,#no,.rs"))return "back";
+  if(el.matches(".btn,.drawtop,.grpbtn"))return "main";
+  return "pop";
+}
+var calm=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)");
+var COLORS=["#33ccbb","#ff6699","#ffcc33","#8888ff","#ffffff"];
+function burst(x,y){
+  if(calm&&calm.matches)return;
+  if(!document.body.animate||document.querySelectorAll(".fx-bit").length>40)return;
+  function bit(cls){var s=document.createElement("span");s.className="fx-bit "+cls;s.setAttribute("aria-hidden","true");
+    s.style.left=x+"px";s.style.top=y+"px";document.body.appendChild(s);return s;}
+  function go(s,frames,ms){var a=s.animate(frames,{duration:ms,easing:"cubic-bezier(.2,.7,.3,1)",fill:"forwards"});
+    a.onfinish=function(){s.remove();};setTimeout(function(){s.remove();},ms+200);}
+  go(bit("fx-ring"),[{transform:"translate(-50%,-50%) scale(.2)",opacity:.9},{transform:"translate(-50%,-50%) scale(1.6)",opacity:0}],420);
+  for(var i=0;i<7;i++){
+    var a=Math.PI*2*(i/7)+Math.random()*0.5,d=26+Math.random()*22,s=bit("fx-star");
+    s.style.background=COLORS[i%COLORS.length];
+    go(s,[{transform:"translate(-50%,-50%) scale(1) rotate(0deg)",opacity:1},
+      {transform:"translate(calc(-50% + "+(Math.cos(a)*d).toFixed(1)+"px),calc(-50% + "+(Math.sin(a)*d).toFixed(1)+"px)) scale(.2) rotate(160deg)",opacity:0}],480);
+  }
+}
+function pop(el){
+  el.classList.remove("fx-pop");void el.offsetWidth;el.classList.add("fx-pop");
+  setTimeout(function(){el.classList.remove("fx-pop");},360);
+}
+function target(e){
+  var el=e.target&&e.target.closest?e.target.closest(SEL):null;
+  if(!el||el.disabled||el.getAttribute("aria-disabled")==="true")return null;
+  return el;
+}
+/* 押された瞬間(ページの処理より先) */
+document.addEventListener("click",function(e){
+  var el=target(e);if(!el||el.tagName==="SELECT"||el.id==="fx-snd")return;
+  var t0=performance.now(),kind=kindOf(el),r=el.getBoundingClientRect();
+  var x=e.clientX,y=e.clientY;if(!x&&!y){x=r.left+r.width/2;y=r.top+r.height/2;}
+  if(on())ctx();
+  pop(el);burst(x,y);
+  /* ページ側が同じタップで効果音(くじを引く音など)を鳴らしたときは、重ねない */
+  setTimeout(function(){
+    if(el.id==="snd"){if(el.getAttribute("aria-pressed")==="true")play("pop");return;}
+    if(!(window.__sfxAt>=t0))play(kind);
+  },0);
+},true);
+document.addEventListener("change",function(e){if(e.target&&e.target.tagName==="SELECT")play("pop");},true);
+/* 同じサイトのページへ移るときは、音と演出が見えるように少しだけ待つ */
+window.addEventListener("click",function(e){
+  var a=target(e);
+  if(!a||a.tagName!=="A"||e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+  if((a.target&&a.target!=="_self")||a.hasAttribute("download"))return;
+  var u=new URL(a.href,location.href);
+  if(u.protocol!==location.protocol||u.host!==location.host)return;
+  if(u.pathname===location.pathname&&u.search===location.search&&u.hash)return;
+  e.preventDefault();setTimeout(function(){location.assign(u.href);},160);
+});
+/* 効果音のボタンがないページには、🔊/🔇 を足す */
+if(!document.getElementById("snd")){
+  var b=document.createElement("button");b.type="button";b.id="fx-snd";b.setAttribute("data-noi18n","");
+  var NAMES={ja:"効果音",en:"Sound effects","zh-Hant":"音效",ko:"효과음"};
+  var draw=function(){var v=on(),n=NAMES[document.documentElement.lang]||NAMES.ja;
+    b.textContent=v?"🔊":"🔇";b.setAttribute("aria-pressed",v?"true":"false");b.setAttribute("aria-label",n);b.title=n;};
+  b.addEventListener("click",function(){
+    var v=!on();mem=v;try{localStorage.setItem(KEY,v?"on":"off");}catch(e){}
+    draw();if(v)play("pop");pop(b);
+  });
+  var lang=document.getElementById("lang");
+  if(lang){lang.parentNode.insertBefore(b,lang);b.className="fx-inline";}
+  else{b.className="fx-fixed";document.body.appendChild(b);}
+  draw();
+  window.addEventListener("pjsklang",draw);
+  window.addEventListener("storage",draw);window.addEventListener("pageshow",draw);
+}
+})();
 </script>
 </body>
 </html>
