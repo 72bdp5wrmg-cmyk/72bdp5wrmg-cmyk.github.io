@@ -3,18 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>【プロセカ】ランダムガチャ!!</title>
-<meta name="description" content="プロジェクトセカイ(プロセカ)のキャラクターや楽曲から、ランダムに引けるファンメイドのガチャページ。「キャラであそぶ！」「楽曲であそぶ！」「勝手に席替え！」「キャラ アキネーター」から選べます。">
+<title>異セカイごっこ</title>
+<meta name="description" content="プロジェクトセカイ(プロセカ)のキャラクターや楽曲から、ランダムに引けるファンメイドのガチャページ。「キャラであそぶ！」「楽曲であそぶ！」「勝手に席替え！」「アキネーター」から選べます。">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ja_JP">
-<meta property="og:title" content="【プロセカ】ランダムガチャ!!">
-<meta property="og:description" content="プロジェクトセカイ(プロセカ)のキャラクターや楽曲から、ランダムに引けるファンメイドのガチャページ。「キャラであそぶ！」「楽曲であそぶ！」「勝手に席替え！」「キャラ アキネーター」から選べます。">
+<meta property="og:title" content="異セカイごっこ">
+<meta property="og:description" content="プロジェクトセカイ(プロセカ)のキャラクターや楽曲から、ランダムに引けるファンメイドのガチャページ。「キャラであそぶ！」「楽曲であそぶ！」「勝手に席替え！」「アキネーター」から選べます。">
 <meta name="twitter:card" content="summary">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Maru+Gothic:wght@500;700&display=swap">
 <style>
 /* 入口ページ(72bdp5wrmg-cmyk.github.io の一番上のページ)。ガチャの2つのページへのリンクと説明のページです。
    書体・ボタンの形(左右がとがった六角形)・背景の三角形は、ガチャのページと同じです。
-   背景は、イラスト(bg.jpg)。読みやすいように、題名はふちどり、説明は白い半透明の板に濃い色の文字にしています。 */
+   背景は、canvas で描く映像(大樹と人)。読みやすいように、題名はふちどり、説明は白い半透明の板に濃い色の文字にしています。 */
 :root{
   --bg:#33AAEE; --fg:#ffffff; --ink:#14313f; --edge:#0a4f7e;
   box-sizing:border-box;
@@ -27,11 +27,10 @@ body{
   margin:0;min-height:100%;background:var(--bg);color:var(--fg);
   font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Yu Gothic",sans-serif;
 }
-/* 背景のイラスト: 画面にぴったり敷いて動かさない(スクロールしても、そのまま)。読み込めないときは、いつもの青 */
-body::before{
-  content:"";position:fixed;left:0;top:0;right:0;bottom:0;z-index:-2;
-  background:var(--bg) url(bg.jpg) 46% 50%/cover no-repeat;
-}
+/* 背景の映像(canvas): 揺れる大樹と、集まってくる人 */
+#treebg{position:fixed;left:0;top:0;width:100%;height:100%;z-index:-2;pointer-events:none;display:block}
+/* 題名のすぐ下に、最初のボタンを置く */
+h1+.pick{margin-top:12px}
 /* 背景の三角形: 枠線だけ。後ろに敷くだけで、タップや文字の邪魔はしない(pointer-events:none)。ガチャのページと同じ決まりです */
 #bgtri{position:fixed;left:0;top:0;right:0;bottom:0;z-index:-1;overflow:hidden;pointer-events:none}
 #bgtri span{position:absolute;display:block;color:var(--tc,transparent);transition:color .9s ease;animation:triRoam 60s ease-in-out infinite alternate;will-change:transform}
@@ -46,10 +45,10 @@ main{
   padding:20px max(20px,env(safe-area-inset-right,0px)) 26px max(20px,env(safe-area-inset-left,0px));
   display:flex;flex-direction:column;justify-content:center;
 }
-/* 題名: 白い文字に、濃い青のふちどり(イラストの白い所でも、暗い所でも読める) */
+/* 題名: 白い文字に、濃い青のふちどり(映像の明るい所でも、暗い所でも読める) */
 h1{
   font-family:"Dela Gothic One","Zen Maru Gothic",sans-serif;font-weight:400;letter-spacing:.02em;
-  font-size:clamp(34px,10.5vw,60px);line-height:1.15;margin:16px 0 12px;
+  font-size:clamp(34px,10.5vw,60px);line-height:1.15;margin:16px 0 0;
   color:#fff;
   text-shadow:
     3.00px 0.00px 0 var(--edge),
@@ -113,16 +112,15 @@ h1{
   -webkit-tap-highlight-color:transparent;touch-action:manipulation;
 }
 .foot a:focus-visible{outline:3px solid var(--edge);outline-offset:4px}
-/* 広い画面(パソコン)では、文字の列を左に寄せて、イラストの2人の顔と手が見えるようにする */
+/* 広い画面(パソコン)では、文字の列を左に寄せて、大樹が見えるようにする */
 @media (min-width:1000px){
-  body::before{background-position:0% 50%}
   main{margin:0 auto 0 max(24px,5vw);max-width:580px}
 }
 /* 「動きを減らす」の設定のときは、三角形は動かさない */
 @media (prefers-reduced-motion:reduce){#bgtri span{animation:none!important;transition:none!important}}
 /* 「色を強制する」表示(Windows のハイコントラストなど)では、イラストと三角形は出さず、形の下敷きは使わず、システムの色の枠線にする */
 @media (forced-colors:active){
-  body::before,#bgtri{display:none}
+  #treebg,#bgtri{display:none}
   .btn{border:2px solid ButtonText}
   .btn::before,.btn::after{display:none}
   .foot a{border:2px solid ButtonText}
@@ -132,11 +130,15 @@ h1{
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2199601059628805" crossorigin="anonymous"></script>
 </head>
 <body>
+<canvas id="treebg" aria-hidden="true"></canvas>
 <div id="bgtri" aria-hidden="true"></div>
+<style>
+/* 入口のボタンは同じ幅で中央にそろえる */
+.pick .btn{display:flex;align-items:center;justify-content:center;width:100%;max-width:420px;margin-left:auto;margin-right:auto;box-sizing:border-box}
+.pick .desc{margin-left:auto;margin-right:auto}
+</style>
 <main>
-  <h1>【プロセカ】<br>ランダムガチャ!!</h1>
-  <p class="lead">あそびたいほうを選んでください。</p>
-
+  <h1>異セカイごっこ</h1>
   <section class="pick">
     <a class="btn" href="/prsk_character_random/">キャラであそぶ！</a>
     <p class="desc"><span class="ph">26人のキャラクターから、</span><span class="ph">ランダムに1人(ひとりで遊ぶ)、</span><span class="ph">または2〜6人(ペアで遊ぶ)を引けます。</span></p>
@@ -153,8 +155,13 @@ h1{
   </section>
 
   <section class="pick">
-    <a class="btn" href="/prsk_character_random/oshi.html"><span class="ph">キャラ</span> <span class="ph">アキネーター</span></a>
+    <a class="btn" href="/prsk_character_random/oshi.html"><span class="ph">アキネーター</span></a>
     <p class="desc"><span class="ph">今思い浮かべている</span><span class="ph">キャラを、</span><span class="ph">質問に答えるだけで</span><span class="ph">当てます。</span></p>
+  </section>
+
+  <section class="pick">
+    <a class="btn" href="/prsk_character_random/taisen.html">みんなで対戦</a>
+    <p class="desc"><span class="ph">友だちや、ほかの人と、</span><span class="ph">アキネーターの早当てで</span><span class="ph">勝負します。</span></p>
   </section>
 
   <p class="promo">（フォローお願いします）<br><a href="https://x.com/344kl?s=11" target="_blank" rel="noopener noreferrer">x.com/344kl</a><br><a href="https://www.instagram.com/takematte?evlk=MWIwYXRsbTMyMHdvMg%3D%3D&amp;utm_source=qr" target="_blank" rel="noopener noreferrer">instagram.com/takematte</a></p>
@@ -403,5 +410,85 @@ if(!document.getElementById("snd")){
 }
 })();
 </script>
+<script>
+/* 背景の映像: 輝いて揺れる大樹と、そこに集まってくる人たち(canvas で描く。画像は使わない・通信しない) */
+(function(){
+var cv=document.getElementById("treebg");if(!cv||!cv.getContext)return;
+var g=cv.getContext("2d"),W=0,H=0,D=1,cx=0,base=0,R=0,sky=null,leaf=[],clusters=[],motes=[],stars=[],people=[];
+var still=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+var sd=11;function rd(){sd=(sd*48271)%2147483647;return sd/2147483647;}
+function sprite(rgb){var c=document.createElement("canvas");c.width=c.height=128;var x=c.getContext("2d");
+  var gr=x.createRadialGradient(64,64,4,64,64,64);gr.addColorStop(0,"rgba("+rgb+",.55)");gr.addColorStop(1,"rgba("+rgb+",0)");x.fillStyle=gr;x.fillRect(0,0,128,128);
+  for(var i=0;i<46;i++){var a=rd()*6.283,r=Math.sqrt(rd())*44;x.save();x.translate(64+Math.cos(a)*r,64+Math.sin(a)*r);x.rotate(rd()*6.283);x.fillStyle="rgba("+rgb+","+(.5+rd()*.5)+")";x.beginPath();x.ellipse(0,0,7,3.4,0,0,6.283);x.fill();x.restore();}
+  return c;}
+/* 光の色は、ばらばら(桃・橙・黄・緑・水・青・紫) */
+var RGB=["255,120,170","255,165,90","255,230,100","120,240,150","90,230,240","110,160,255","195,135,255"];
+var SPR=RGB.map(sprite);
+var COL=["#ff8fb1","#7fd4ff","#ffd36b","#b9a2ff","#8ee6b0","#ff9f7a","#f4f4ff","#6fb7b0"];
+function size(){
+  D=Math.min(2,window.devicePixelRatio||1);W=window.innerWidth;H=Math.max(window.innerHeight,420);
+  cv.width=W*D;cv.height=H*D;
+  cx=W>=1000?W*.68:W*.5;base=H*(W>=1000?.84:.63);R=W>=1000?Math.min(W*.3,H*.4):Math.min(W*.5,H*.26);
+  sd=5;clusters=[];
+  for(var i=0;i<110;i++){var a=rd()*6.283,r=Math.sqrt(rd());clusters.push({x:Math.cos(a)*r*R,y:Math.sin(a)*r*R*.66,s:R*(.26+rd()*.22),k:i%SPR.length,p:rd()*6.283});}
+  stars=[];for(i=0;i<80;i++)stars.push({x:rd()*W,y:rd()*H*.6,r:.5+rd()*1.3,p:rd()*6.283});
+  motes=[];for(i=0;i<60;i++)motes.push({x:(rd()-.5)*R*2.4,y:rd(),v:.018+rd()*.03,r:1.2+rd()*2.4,p:rd()*6.283,c:(rd()*RGB.length)|0});
+  sky=g.createLinearGradient(0,0,0,H);sky.addColorStop(0,"#0d2350");sky.addColorStop(.55,"#2d6a9c");sky.addColorStop(1,"#6fb9b4");
+}
+function makePeople(){
+  sd=99;people=[];
+  for(var i=0;i<26;i++){var side=i%2?1:-1,row=rd();
+    people.push({side:side,to:side*(.06+rd()*.86),row:row,wait:i<6?i*.3:1.5+(i-6)*1.1,speed:.13+rd()*.09,col:COL[(rd()*COL.length)|0],h:.85+rd()*.35,p:rd()*6.283,cheer:rd()<.45});}
+}
+function branch(x0,y0,x1,y1,x2,y2,w){g.lineWidth=w;g.beginPath();g.moveTo(x0,y0);g.quadraticCurveTo(x1,y1,x2,y2);g.stroke();}
+function draw(t){
+  g.setTransform(D,0,0,D,0,0);g.fillStyle=sky;g.fillRect(0,0,W,H);
+  var i,s;
+  for(i=0;i<stars.length;i++){s=stars[i];g.globalAlpha=.35+.5*Math.abs(Math.sin(t*.8+s.p));g.fillStyle="#fff";g.beginPath();g.arc(s.x,s.y,s.r,0,6.283);g.fill();}
+  g.globalAlpha=1;
+  var ty=base-R*1.22,sway=Math.sin(t*.7)*R*.035,pulse=.5+.5*Math.sin(t*1.3);
+  var halo=g.createRadialGradient(cx,ty,R*.1,cx,ty,R*1.75);halo.addColorStop(0,"rgba(255,250,200,"+(.55+.2*pulse)+")");halo.addColorStop(.45,"rgba(200,210,255,.18)");halo.addColorStop(1,"rgba(200,210,255,0)");
+  g.fillStyle=halo;g.fillRect(cx-R*1.8,ty-R*1.8,R*3.6,R*3.6);
+  /* 大樹の周りを回る、色ちがいの光の玉 */
+  for(i=0;i<14;i++){var oa=i/14*6.283+t*.12,ox=cx+Math.cos(oa)*R*(1.12+.12*Math.sin(t+i)),oy=ty+Math.sin(oa)*R*.86,or=R*.17*(.8+.3*Math.sin(t*1.7+i*2)),oc=RGB[(i*3)%RGB.length];
+    var og=g.createRadialGradient(ox,oy,0,ox,oy,or);og.addColorStop(0,"rgba(255,255,255,.95)");og.addColorStop(.18,"rgba("+oc+",.9)");og.addColorStop(1,"rgba("+oc+",0)");g.fillStyle=og;g.fillRect(ox-or,oy-or,or*2,or*2);}
+  /* 丘 */
+  g.fillStyle="#1f5c57";g.beginPath();g.moveTo(0,H);g.lineTo(0,base+H*.02);g.quadraticCurveTo(cx,base-H*.075,W,base+H*.03);g.lineTo(W,H);g.fill();
+  /* 幹と枝 */
+  g.strokeStyle="#5a3d33";g.fillStyle="#5a3d33";g.lineCap="round";
+  g.beginPath();g.moveTo(cx-R*.3,base);g.quadraticCurveTo(cx-R*.09,base-R*.18,cx-R*.1+sway*.3,base-R*.8);g.lineTo(cx+R*.1+sway*.3,base-R*.8);g.quadraticCurveTo(cx+R*.09,base-R*.18,cx+R*.32,base);g.fill();
+  [[-.62,-.5,R*.09],[.6,-.55,R*.09],[-.28,-.95,R*.075],[.3,-.92,R*.075],[0,-1.05,R*.09]].forEach(function(b){branch(cx+sway*.3,base-R*.72,cx+b[0]*R*.35,base-R*.95,cx+b[0]*R+sway,ty+(b[1]+.75)*R*.6,b[2]);});
+  g.strokeStyle="rgba(255,226,150,"+(.25+.3*pulse)+")";branch(cx-R*.03,base-R*.02,cx-R*.02,base-R*.5,cx+sway*.4,base-R*.95,R*.016);
+  /* 葉 */
+  for(i=0;i<clusters.length;i++){var c=clusters[i],lift=1-(c.y/R+.66)/1.32,dx=sway*(.6+lift)+Math.sin(t*1.4+c.p)*R*.014,dy=Math.cos(t*1.1+c.p)*R*.01;
+    g.globalAlpha=.78+.22*Math.sin(t*1.6+c.p);g.drawImage(SPR[c.k],cx+c.x+dx-c.s/2,ty+c.y+dy-c.s/2,c.s,c.s);}
+  /* 舞い落ちる光 */
+  for(i=0;i<motes.length;i++){var m=motes[i],f=(m.y+t*m.v)%1;g.globalAlpha=Math.sin(f*3.1416)*.9;g.fillStyle="rgb("+RGB[m.c]+")";g.beginPath();g.arc(cx+m.x+Math.sin(t+m.p)*14,ty-R*.4+f*(base-ty+R*.4),m.r,0,6.283);g.fill();}
+  g.globalAlpha=1;
+  /* 集まってくる人(奥の人から描く) */
+  var u=Math.max(17,Math.min(34,H*.034)),list=people.slice().sort(function(a,b){return a.row-b.row;});
+  list.forEach(function(q){
+    var e=t-q.wait;if(e<0)return;
+    var from=q.side<0?-30:W+30,goal=cx+q.to*Math.min(R*1.2,W*.47),dist=Math.abs(goal-from),go=Math.min(1,e*q.speed*W/Math.max(dist,1)*1.2),walking=go<1;
+    var x=from+(goal-from)*go,y=base-H*.028+q.row*H*.105+(walking?-Math.abs(Math.sin(e*7+q.p))*3:Math.sin(t*1.5+q.p));
+    var h=u*q.h*(.85+q.row*.35);
+    g.fillStyle="rgba(0,20,30,.3)";g.beginPath();g.ellipse(x,y+2,h*.34,h*.08,0,0,6.283);g.fill();
+    g.strokeStyle="#1b2440";g.lineWidth=h*.11;g.lineCap="round";var step=walking?Math.sin(e*7+q.p)*h*.18:h*.09;
+    g.beginPath();g.moveTo(x-h*.07,y-h*.34);g.lineTo(x-step,y);g.moveTo(x+h*.07,y-h*.34);g.lineTo(x+step,y);g.stroke();
+    g.fillStyle=q.col;g.beginPath();g.moveTo(x-h*.13,y-h*.72);g.quadraticCurveTo(x,y-h*.82,x+h*.13,y-h*.72);g.lineTo(x+h*.2,y-h*.3);g.lineTo(x-h*.2,y-h*.3);g.fill();
+    var up=!walking&&q.cheer&&Math.sin(t*1.2+q.p)>0;g.strokeStyle=q.col;g.lineWidth=h*.08;g.beginPath();
+    g.moveTo(x-h*.12,y-h*.68);g.lineTo(x-h*.28,y-h*(up?.98:.45));g.moveTo(x+h*.12,y-h*.68);g.lineTo(x+h*.28,y-h*(up?.98:.45));g.stroke();
+    g.fillStyle="#ffdcc0";g.beginPath();g.arc(x,y-h*.92,h*.15,0,6.283);g.fill();
+    g.fillStyle="#3b2a2a";g.beginPath();g.arc(x,y-h*.95,h*.155,3.14,6.283);g.fill();
+  });
+}
+size();makePeople();
+var t0=null,last=0;
+function loop(ms){if(t0===null)t0=ms;if(ms-last>30){last=ms;draw((ms-t0)/1000);}requestAnimationFrame(loop);}
+window.addEventListener("resize",function(){if(Math.abs(window.innerWidth-W)>1||Math.abs(window.innerHeight-H)>120){size();if(still)draw(60);}});
+if(still){draw(60);}else{draw(0);requestAnimationFrame(loop);}
+})();
+</script>
+<script src="/prsk_character_random/profile.js" defer></script>
 </body>
 </html>
