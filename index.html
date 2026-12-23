@@ -4,6 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>異セカイごっこ</title>
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="/icon-192.png">
+<meta name="apple-mobile-web-app-title" content="異セカイごっこ">
+<script>
+/* ホーム画面に追加。iPhone・iPad では manifest を読ませない(Safari で開くショートカットにして、名前や記録が別にならないようにする) */
+(function(){
+  var ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+  window.A2H={ios:ios,ev:null};
+  if(!ios){var l=document.createElement("link");l.rel="manifest";l.href="/manifest.webmanifest";document.head.appendChild(l);}
+  window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.A2H.ev=e;});
+})();
+</script>
 <meta name="description" content="プロジェクトセカイ(プロセカ)のキャラクターや楽曲から、ランダムに引けるファンメイドのガチャページ。「キャラであそぶ！」「楽曲であそぶ！」「勝手に席替え！」「アキネーター」から選べます。">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ja_JP">
@@ -29,8 +41,23 @@ body{
 }
 /* 背景の映像(canvas): 揺れる大樹と、集まってくる人 */
 #treebg{position:fixed;left:0;top:0;width:100%;height:100%;z-index:-2;pointer-events:none;display:block}
-/* 題名のすぐ下に、最初のボタンを置く */
-h1+.pick{margin-top:12px}
+/* 題名のすぐ下に「ホーム画面に追加」、その下に最初のボタン */
+.a2h{margin:0}
+/* 左にアイコン、まん中に文字、右に「＋」。幅は下のボタンとそろえる */
+#a2h-btn{display:flex;align-items:center;gap:12px;width:100%;max-width:420px;margin:14px auto 16px;padding:8px 14px 8px 8px;text-align:left;font-family:inherit;color:var(--ink);background:rgba(255,255,255,.92);border:2px solid #fff;border-radius:18px;box-shadow:0 3px 12px rgba(10,79,126,.3);cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#a2h-btn img{flex:0 0 auto;border-radius:12px;display:block}
+.a2h-t{flex:1;min-width:0;line-height:1.35}
+.a2h-t b{display:block;font-size:16px;color:#0a4f7e}
+.a2h-t small{display:block;font-size:12px}
+.a2h-p{flex:0 0 auto;width:32px;height:32px;border-radius:50%;background:#0a4f7e;color:#fff;font-weight:700;font-size:20px;line-height:32px;text-align:center}
+#a2h-btn:active{transform:translateY(2px)}
+#a2h-btn:focus-visible{outline:3px solid var(--edge);outline-offset:4px}
+#a2h-back{position:fixed;left:0;top:0;right:0;bottom:0;z-index:50;background:rgba(10,20,40,.66);display:flex;align-items:center;justify-content:center;padding:16px}
+#a2h-back[hidden],#a2h-btn[hidden]{display:none}
+#a2h-box{width:100%;max-width:380px;max-height:100%;overflow:auto;background:#fff;color:var(--ink);border-radius:18px;padding:18px;font-size:15px;line-height:1.7}
+#a2h-box h2{margin:0 0 8px;font-size:18px}
+#a2h-box ol{margin:0;padding-left:1.4em}
+#a2h-close{display:block;width:100%;min-height:44px;margin-top:14px;border:0;border-radius:999px;background:#0a4f7e;color:#fff;font:inherit;font-weight:700;cursor:pointer}
 /* 背景の三角形: 枠線だけ。後ろに敷くだけで、タップや文字の邪魔はしない(pointer-events:none)。ガチャのページと同じ決まりです */
 #bgtri{position:fixed;left:0;top:0;right:0;bottom:0;z-index:-1;overflow:hidden;pointer-events:none}
 #bgtri span{position:absolute;display:block;color:var(--tc,transparent);transition:color .9s ease;animation:triRoam 60s ease-in-out infinite alternate;will-change:transform}
@@ -139,6 +166,7 @@ h1{
 </style>
 <main>
   <h1>異セカイごっこ</h1>
+  <p class="a2h"><button type="button" id="a2h-btn" hidden><img src="/icon-192.png" alt="" width="44" height="44"><span class="a2h-t"><b>ホーム画面に追加</b><small>1タップで開けます</small></span><span class="a2h-p" aria-hidden="true">＋</span></button></p>
   <section class="pick">
     <a class="btn" href="/prsk_character_random/">キャラであそぶ！</a>
     <p class="desc"><span class="ph">26人のキャラクターから、</span><span class="ph">ランダムに1人(ひとりで遊ぶ)、</span><span class="ph">または2〜6人(ペアで遊ぶ)を引けます。</span></p>
@@ -164,6 +192,11 @@ h1{
     <p class="desc"><span class="ph">友だちや、ほかの人と、</span><span class="ph">アキネーターの早当てで</span><span class="ph">勝負します。</span></p>
   </section>
 
+  <section class="pick">
+    <a class="btn" href="/prsk_character_random/chat.html">セカイチャット</a>
+    <p class="desc"><span class="ph">フレンドと、</span><span class="ph">1対1やグループで</span><span class="ph">チャットできます。</span></p>
+  </section>
+
   <p class="promo">（フォローお願いします）<br><a href="https://x.com/344kl?s=11" target="_blank" rel="noopener noreferrer">x.com/344kl</a><br><a href="https://www.instagram.com/takematte?evlk=MWIwYXRsbTMyMHdvMg%3D%3D&amp;utm_source=qr" target="_blank" rel="noopener noreferrer">instagram.com/takematte</a></p>
 
   <div class="notes">
@@ -174,6 +207,36 @@ h1{
 
   <p class="foot"><a href="/privacy.html">プライバシーポリシー</a></p>
 </main>
+<div id="a2h-back" hidden><div id="a2h-box" role="dialog" aria-modal="true" aria-labelledby="a2h-h"><h2 id="a2h-h">ホーム画面に追加</h2><div id="a2h-body"></div><button type="button" id="a2h-close">閉じる</button></div></div>
+<script>
+(function(){
+  var btn=document.getElementById("a2h-btn"),back=document.getElementById("a2h-back"),body=document.getElementById("a2h-body"),ua=navigator.userAgent;
+  /* ホーム画面から開いているときは、ボタンを出さない */
+  if(navigator.standalone||(window.matchMedia&&matchMedia("(display-mode: standalone)").matches))return;
+  btn.hidden=false;
+  function show(lead,steps){
+    body.textContent="";var p=document.createElement("p");p.textContent=lead;body.appendChild(p);
+    var ol=document.createElement("ol");steps.forEach(function(t){var li=document.createElement("li");li.textContent=t;ol.appendChild(li);});body.appendChild(ol);
+    back.hidden=false;document.getElementById("a2h-close").focus();
+  }
+  function guide(){
+    if(/Line\/|Instagram|FBAN|FBAV|Twitter/.test(ua)){show("アプリの中のブラウザからは追加できないことがあります。",["メニューから「ブラウザで開く」を選ぶ(または、このページのアドレスをコピーする)","Safari か Chrome で開いて、もう一度このボタンを押す"]);return;}
+    if(window.A2H.ios){show("Safari では、次の順番で追加できます(表示は機種や iOS の版で少しちがいます)。",["画面下の「…」か、共有ボタン(四角から上向きの矢印)を押す","「共有」→「ホーム画面に追加」を選ぶ","「Webアプリとして開く」が出たら、オフにする(名前や記録が、そのまま使えます)","「追加」を押す"]);return;}
+    if(/Android/.test(ua)){show("ブラウザのメニューから追加できます。",["右上の「︙」を押す","「ホーム画面に追加」か「アプリをインストール」を選ぶ"]);return;}
+    show("パソコンでは、次の方法でショートカットを作れます。",["キーボードの Ctrl+D(Mac は ⌘+D)でブックマークに追加する","Chrome は、アドレスバーの右の「インストール」が出ていれば、そこからも追加できます"]);
+  }
+  btn.addEventListener("click",function(){
+    var ev=window.A2H.ev;
+    if(ev){window.A2H.ev=null;ev.prompt();return;}
+    guide();
+  });
+  function close(){back.hidden=true;btn.focus();}
+  document.getElementById("a2h-close").addEventListener("click",close);
+  back.addEventListener("click",function(e){if(e.target===back)close();});
+  document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!back.hidden)close();});
+  window.addEventListener("appinstalled",function(){btn.hidden=true;});
+})();
+</script>
 <script>
 /* 背景の動く三角形: ガチャのページ(index.html)と同じ関数を、そのまま写しています。
    三角形は、色・大きさ・位置・向き・動く速さがランダムで、画面のどこへでもゆっくり行ったり来たりします。通信も保存もしません。 */
